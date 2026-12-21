@@ -6,7 +6,7 @@
 
 A private desktop chat for the [Ollama](https://ollama.com) models on your own computer. Nothing leaves the machine: the app talks only to Ollama on `127.0.0.1:11434`, and chats are stored as files in your home folder. An optional **Agent mode** lets a local model work with your files and run commands, with an approval card before every command.
 
-![Ouh Llama, dark theme](docs/screenshots/chat-dark-1280.png)
+![Ouh Llama, light theme](docs/screenshots/chat-light-1280.png)
 
 **Status:** a personal project, used daily on Debian 13 (Wayland, niri) with an RTX 4050 laptop. Linux only; macOS and Windows are not built or tested.
 
