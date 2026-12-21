@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ouh Llama</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- The mascot (Day 14): an original Andean llama, inline SVG, cloned into each .mascot-slot by app.js. Its state
+       (data-state) follows the app: ready, eating, thinking, talking, sweating, sleeping, confused, stopped. -->
+  <template id="mascot-template">
+    <svg class="mascot" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-state="ready">
+      <g class="llama">
+        <path class="wool" d="M26.5 19.5C22 13 21.5 7 24.5 3.5c3 3.5 5 9.5 5 15z"/>
+        <path class="wool" d="M19.5 62 21.5 34c.3-4 4-6.5 8.5-6l4.5 1.5L37 62z"/>
+        <path class="band b1" d="M20.6 46.5h15.8v2.6H20.6z"/><path class="band b2" d="M20.4 49.1h16.2v2.6H20.4z"/><path class="band b3" d="M20.2 51.7h16.6v2.6H20.2z"/>
+        <path class="wool" d="M21.5 30.5c-1-8 5-13 12.5-12.5 6 .3 10 3 15 5.8 5 2.4 6 7.2 3 10.2-3 3-9 3.2-14 2.3-6 0-12.5.8-16.5-5.8z"/>
+        <path class="wool" d="M30.5 19.5C28 12.5 29 5.5 33 2c2.2 5 3 11 2.2 17.3z"/>
+        <path class="ear-in" d="M31.7 16.5c-1-5 0-9 1.4-11 1 4 1.4 7.5 1 11z"/>
+        <circle class="pom p1" cx="24.6" cy="3.6" r="2.3"/><circle class="pom p2" cx="33.1" cy="2.6" r="2.3"/>
+        <path class="wool" d="M22 25.5c-2-3 0-6.5 3-6.5 1-2.5 4.5-3 6-.5 2.5-.5 4 2 2.5 4z"/>
+        <g class="eye-open"><circle class="pupil" cx="39.5" cy="25.2" r="2.3"/><circle class="glint" cx="40.3" cy="24.4" r=".7"/></g>
+        <path class="eye-closed line" d="M37.2 25.6q2.3 1.8 4.6 0"/>
+        <path class="line" d="m51.2 28.2 1.1 1.1"/>
+        <path class="mouth line" d="M46 33q3 1.6 6-.6"/>
+        <ellipse class="mouth-open" cx="49" cy="33.4" rx="2.6" ry="1.7"/>
+      </g>
+      <g class="fx">
+        <path class="sweat" d="M56.5 13c-2.2 4-2.6 6.2-.3 7.6 2.4-1.3 2-3.6.3-7.6z"/>
+        <g class="zzz"><path d="M47 6h4l-4 5h4"/><path d="M54 1h3l-3 4h3"/></g>
+        <path class="q" d="M53 7.5a3.2 3.2 0 1 1 4.5 2.9c-1 .5-1.3 1.2-1.3 2.3M56.2 16v.1"/>
+        <g class="dots"><circle cx="48.5" cy="14.5" r="1.6"/><circle cx="53.5" cy="9.5" r="2.1"/><circle cx="59" cy="4.5" r="2.6"/></g>
+        <g class="pause"><rect x="51" y="5" width="3" height="10" rx="1"/><rect x="56.5" y="5" width="3" height="10" rx="1"/></g>
+      </g>
+    </svg>
+  </template>
+  <main class="recovery" id="recovery" aria-labelledby="recovery-title" hidden>
+    <div class="recovery-card">
+      <span class="empty-mascot mascot-slot" data-state="confused" aria-hidden="true"></span>
+      <h1 id="recovery-title">Your chats need attention</h1>
+      <p id="recovery-problem"></p>
+      <p class="muted" id="recovery-untouched"></p>
+      <p class="error" id="recovery-error" role="alert" hidden></p>
+      <h2>Choose what to do</h2>
+      <ul class="recovery-choices" id="recovery-choices"></ul>
+      <p class="small muted">Data folder: <code id="recovery-dir"></code></p>
+    </div>
+  </main>
+  <div class="shell" id="shell">
+    <a class="skip-link" href="#input" id="skip-link">Skip to the message box</a>
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><span class="mascot-slot" data-static="true"></span></span>
+        <span class="brand-name">Ouh Llama</span>
+      </div>
+      <button class="new-chat" id="new-chat" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span><kbd>Ctrl N</kbd>
+      </button>
+      <div class="search">
+        <label class="visually-hidden" for="search">Search chats</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+        <input id="search" type="search" placeholder="Search chats" autocomplete="off" spellcheck="false" aria-keyshortcuts="Control+K"><kbd class="search-kbd" aria-hidden="true">Ctrl K</kbd>
+      </div>
+      <nav class="chat-list" aria-label="Saved chats"><p class="muted small" id="history-note">No saved chats yet</p><ul class="chat-items" id="chat-items"></ul><p class="muted small" id="search-empty" role="status" hidden></p></nav>
+      <footer class="sidebar-footer">
+        <p class="conn" id="conn" role="status"><span class="dot" id="conn-dot" aria-hidden="true"></span><span id="conn-text">Checking Ollama…</span></p>
+        <p class="privacy small"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Nothing leaves this computer</p>
+      </footer>
+    </aside>
+
+    <main class="main" id="main">
+      <header class="toolbar">
+        <button class="icon-btn no-drag" id="toggle-sidebar" type="button" aria-label="Hide sidebar" aria-controls="sidebar" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+        </button>
+        <button class="toolbar-mascot mascot-slot mascot-btn" id="toolbar-mascot" type="button" aria-label="Llama: ready. Show what it is doing"></button>
+        <div class="title-block"><h1 id="chat-title">New chat</h1><span class="subtitle" id="chat-subtitle"></span></div>
+        <div class="mode no-drag">
+          <button class="mode-btn" id="mode-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="mode-menu">
+            <span class="visually-hidden">Mode: </span><span id="mode-label">Everyday</span> <code id="mode-tag">qwen3.5:4b</code>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="mode-menu" id="mode-menu" role="listbox" aria-label="Mode" tabindex="-1" hidden></ul>
+        </div>
+        <div class="export no-drag">
+          <button class="icon-btn" id="export-btn" type="button" aria-label="More options" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg>
+          </button>
+          <div class="export-menu" id="export-menu" role="menu" aria-label="More options" hidden>
+            <button type="button" role="menuitem" data-format="md">Export as Markdown (.md)</button>
+            <button type="button" role="menuitem" data-format="json">Export as JSON (.json)</button>
+            <div class="menu-sep" role="separator"></div>
+            <div role="group" aria-labelledby="theme-label">
+              <span class="menu-label" id="theme-label">Theme</span>
+              <button type="button" role="menuitemradio" aria-checked="true" data-theme-choice="system">Match the system</button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light</button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark</button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="hours">Day and night hours (7 am–7 pm, Ecuador)</button>
+              <button type="button" role="menuitemradio" aria-checked="false" data-theme-choice="auto">Sunrise and sunset</button>
+              <button type="button" role="menuitem" id="sun-location" hidden>Location for sunrise and sunset…</button>
+            </div>
+            <div class="menu-sep" role="separator"></div>
+            <button type="button" role="menuitemcheckbox" aria-checked="true" id="mascot-toggle">Show the llama</button>
+            <button type="button" role="menuitemcheckbox" aria-checked="true" id="agent-files-toggle">Agent: change files without asking</button>
+            <button type="button" role="menuitem" id="shortcuts-open">Keyboard shortcuts <kbd>Ctrl /</kbd></button>
+          </div>
+        </div>
+        <div class="window-controls no-drag">
+          <button class="icon-btn" type="button" data-window="minimize" aria-label="Minimize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button class="icon-btn" type="button" data-window="maximize" aria-label="Maximize"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
+          <button class="icon-btn" type="button" data-window="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      </header>
+
+      <section class="transcript" id="transcript" aria-label="Conversation" tabindex="0">
+        <div class="empty" id="empty">
+          <button class="empty-mascot mascot-slot mascot-btn" id="empty-mascot" type="button" aria-label="Llama: ready. Show what it is doing"></button>
+          <h2>What can I help with?</h2>
+        </div>
+        <ol class="messages" id="messages"></ol>
+        <div class="conv-recovery" id="conv-recovery" hidden>
+          <h2>This chat can't be opened</h2>
+          <p id="conv-recovery-problem"></p>
+          <p class="error" id="conv-recovery-error" role="alert" hidden></p>
+          <ul class="recovery-choices" id="conv-recovery-choices"></ul>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <button class="jump" id="jump-latest" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg><span>Jump to latest</span>
+        </button>
+        <div class="notice" id="notice" role="alert" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+          <span class="notice-text" id="notice-text"></span>
+          <progress class="notice-progress" id="notice-progress" max="1" hidden></progress>
+          <button class="action-btn" id="notice-action" type="button" hidden></button>
+          <button class="action-btn" id="notice-action-2" type="button" hidden></button>
+          <button class="icon-btn small-btn" id="notice-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+        </div>
+        <p class="turn-status" id="turn-status" hidden><span class="pulse" aria-hidden="true"></span><span id="turn-status-text"></span></p>
+        <form class="composer" id="composer">
+          <ul class="attachments" id="attachments" aria-label="Attached images" hidden></ul>
+          <label class="visually-hidden" for="input">Message</label>
+          <textarea id="input" rows="1" placeholder="Message Ouh Llama…" autocomplete="off" spellcheck="true"></textarea>
+          <div class="composer-row">
+            <button class="icon-btn" id="attach" type="button" aria-label="Attach images" title="Attach images (PNG, JPEG, WebP · up to 3)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m20 11.5-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
+            </button>
+            <button class="think-chip" id="think-chip" type="button" aria-pressed="false" aria-describedby="think-why">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1v.1h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg>
+              <span>Think</span>
+            </button>
+            <span class="visually-hidden" id="think-why"></span>
+            <button class="think-chip agent-chip" id="agent-chip" type="button" aria-pressed="false" aria-describedby="agent-why">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></svg>
+              <span>Agent</span>
+            </button>
+            <span class="visually-hidden" id="agent-why"></span>
+            <button class="folder-chip" id="folder-chip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="folders-pop" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="folder-label" id="folder-label">~</span>
+            </button>
+            <span class="composer-spacer"></span>
+            <button class="send" id="send" type="submit" aria-label="Send">
+              <svg class="i-send" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>
+            </button>
+          </div>
+        </form>
+        <div class="folders-pop" id="folders-pop" role="dialog" aria-labelledby="folders-title" aria-describedby="folders-note" hidden>
+          <h2 id="folders-title">Folders for this chat</h2>
+          <p class="small muted" id="folders-note">Ouh Llama works in the working folder and can use the other folders you add. It can also read any path you type, and it asks before it changes anything.</p>
+          <ul class="folders-list" id="folders-list"></ul>
+          <div class="folders-row">
+            <button class="action-btn" id="folders-add" type="button">Add folder…</button>
+            <button class="action-btn primary" id="folders-done" type="button">Done</button>
+          </div>
+          <p class="small muted">Tip: drag a folder from the file manager onto the window to add it; drop a file to put its path in your message.</p>
+        </div>
+        <ul class="suggestions" id="suggestions" aria-label="Suggestions">
+          <li><button type="button" class="suggestion" data-mode="instant" data-prompt="Translate this into Spanish: "><span class="s-title">Translate a paragraph</span><span class="s-note">Instant · fast</span></button></li>
+          <li><button type="button" class="suggestion" data-attach="true" data-prompt="What does this screenshot show? "><span class="s-title">What's in this screenshot?</span><span class="s-note">Everyday · attach an image</span></button></li>
+          <li><button type="button" class="suggestion" data-mode="everyday-think" data-prompt="Work through this step by step: "><span class="s-title">Solve a problem step by step</span><span class="s-note">Everyday · Think</span></button></li>
+          <li><button type="button" class="suggestion" data-mode="everyday" data-agent="Downloads" data-prompt="Tidy my Downloads folder: find what takes the most space and suggest what to move to the Trash."><span class="s-title">Tidy my Downloads folder</span><span class="s-note">Agent · asks before each change</span></button></li>
+        </ul>
+        <p class="footnote small muted">Runs on this computer with Ollama · Enter to send · Shift+Enter for a new line</p>
+      </div>
+      <!-- The llama beside the chat, on the right (when the chat area is wide enough; otherwise the toolbar llama shows). -->
+      <button class="side-llama mascot-slot mascot-btn" id="side-mascot" type="button" aria-label="Llama: ready. Show what it is doing"></button>
+      <div class="visually-hidden" id="live" role="status" aria-live="polite"></div>
+      <!-- What the llama "says" when clicked. Read out through #live, so the bubble itself is hidden from screen readers. -->
+      <div class="llama-bubble" id="llama-bubble" aria-hidden="true" hidden></div>
+      <dialog class="confirm" id="confirm-delete" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+        <h2 id="confirm-title">Delete this chat?</h2>
+        <p id="confirm-text"></p>
+        <div class="confirm-row">
+          <button class="action-btn" id="confirm-cancel" type="button">Cancel</button>
+          <button class="action-btn danger" id="confirm-ok" type="button">Delete</button>
+        </div>
+      </dialog>
+      <dialog class="confirm shortcuts" id="shortcuts" aria-labelledby="shortcuts-title">
+        <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+        <table>
+          <tbody>
+            <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>N</kbd></th><td>New chat</td></tr>
+            <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>K</kbd></th><td>Search chats</td></tr>
+            <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>B</kbd></th><td>Show or hide the sidebar</td></tr>
+            <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>L</kbd></th><td>Go to the message box</td></tr>
+            <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>M</kbd></th><td>Choose a mode</td></tr>
+            <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>/</kbd></th><td>This list</td></tr>
+            <tr><th scope="row"><kbd>Enter</kbd></th><td>Send</td></tr>
+            <tr><th scope="row"><kbd>Shift</kbd> <kbd>Enter</kbd></th><td>New line</td></tr>
+            <tr><th scope="row"><kbd>Esc</kbd></th><td>Stop the reply · close a menu or dialog</td></tr>
+          </tbody>
+        </table>
+        <div class="confirm-row"><button class="action-btn" id="shortcuts-close" type="button">Close</button></div>
+      </dialog>
+      <dialog class="confirm sun-dialog" id="sun-dialog" aria-labelledby="sun-title" aria-describedby="sun-text">
+        <form id="sun-form" novalidate>
+          <h2 id="sun-title">Light by day, dark at night</h2>
+          <p id="sun-text">Ouh Llama works out sunrise and sunset on this computer from the location below. The location is saved with your chats and never leaves this computer.</p>
+          <div class="field-row">
+            <div class="field"><label for="sun-lat">Latitude</label><input id="sun-lat" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="sun-help"></div>
+            <div class="field"><label for="sun-lon">Longitude</label><input id="sun-lon" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="sun-help"></div>
+          </div>
+          <p class="small muted" id="sun-help">Decimal degrees; south and west are negative. You can paste "latitude, longitude" from a map into the first box.</p>
+          <p class="small sun-preview" id="sun-preview"></p>
+          <p class="error small" id="sun-error" role="alert" hidden></p>
+          <div class="confirm-row">
+            <button class="action-btn" id="sun-cancel" type="button">Cancel</button>
+            <button class="action-btn primary" id="sun-save" type="submit">Use this location</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog class="confirm" id="confirm-link" aria-labelledby="link-title" aria-describedby="link-text">
+        <h2 id="link-title">Open this link in your browser?</h2>
+        <p id="link-text">The reply links to this address. Check it before opening:</p>
+        <p class="link-url"><code id="link-url"></code></p>
+        <div class="confirm-row">
+          <button class="action-btn" id="link-cancel" type="button">Cancel</button>
+          <button class="action-btn primary" id="link-open" type="button">Open link</button>
+        </div>
+      </dialog>
+    </main>
+  </div>
+</body>
+</html>

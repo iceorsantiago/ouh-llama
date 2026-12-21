@@ -1,0 +1,75 @@
+{
+  "prompt_version": 1,
+  "role": "Front-end engineer for Local Chat. Build the renderer to match the approved mockups.",
+  "references": {
+    "mockups": [
+      "docs/design/mockups/1-new-chat-model-menu.png",
+      "docs/design/mockups/2-chat-thinking-streaming.png",
+      "docs/design/mockups/3-agent-activity-dark.png",
+      "docs/design/mockups/4-llama-mascot-concept.png"
+    ]
+  },
+  "style": "macOS-inspired on Linux: unified 52px toolbar, 256px translucent sidebar (opaque fallback), quiet neutral surfaces, 1px separators, centered 720px transcript, Linux window controls on the right. Original branding only.",
+  "tokens": {
+    "font": "Inter, system-ui; mono: system monospace",
+    "light": {
+      "bg": "#ffffff",
+      "sidebar": "#f4f4f6",
+      "line": "#e5e5ea",
+      "ink": "#1d1d1f",
+      "ink2": "#6e6e73",
+      "bubble": "#f0f0f2",
+      "accent": "#3b6f68",
+      "accentSoft": "#e3efed",
+      "warn": "#a05a00",
+      "warnSoft": "#fff4e5"
+    },
+    "dark": {
+      "bg": "#1e1e20",
+      "sidebar": "#28282b",
+      "line": "#38383b",
+      "ink": "#f2f2f4",
+      "ink2": "#a1a1a6",
+      "bubble": "#2c2c2f",
+      "accent": "#7fbdb3",
+      "accentSoft": "#24403c",
+      "warn": "#f0b35c",
+      "warnSoft": "#3a2d1a"
+    },
+    "radius": {
+      "control": 8,
+      "bubble": 16,
+      "card": 12,
+      "composer": 16
+    }
+  },
+  "layout": {
+    "sidebar": "Logo + 'Local Chat', New chat (Ctrl+N), Search (Ctrl+K), chats grouped Today / Previous 7 days, footer: Ollama status dot + privacy line.",
+    "toolbar": "Sidebar toggle, title + subtitle, mode menu showing label and exact tag, overflow menu, window controls.",
+    "mode_menu": "Instant qwen3.5:2b, Everyday qwen3.5:4b (default), Everyday · Think qwen3.5:4b, High Effort qwen3.5:9b; each with one-line use and capability chips from /api/show.",
+    "empty_state": "Mascot, 'What can I help with?', composer, four suggestion cards, Enter/Shift+Enter hint.",
+    "transcript": "User messages as right-aligned bubbles; assistant as plain text. Thinking shown as a collapsible 'Thought for N s' block with a left rule. Code blocks with language label and Copy. Meta line: model · mode · timing, with copy and retry.",
+    "composer": "Multiline field, attach button, Think and Agent chips, round Send that becomes Stop while active; status line above it (Thinking / Responding / Waiting for approval)."
+  },
+  "mascot": {
+    "character": "Original Andean llama in side view: cream wool #fbf6ee, brown outline #7a5a44, banana ears with pink insides, woolly topknot, pom-pom ear tassels and woven collar in #d6336c #f08c2e #f2c230 #2f8f83. Not Ollama's logo or any stock art.",
+    "icon": "Mascot head and neck on a white rounded square; simplified head-only version at 32px and below.",
+    "states": {
+      "ready": "blinks; Ollama up, idle",
+      "eating": "model loading, before first token",
+      "thinking": "message.thinking arriving",
+      "talking": "message.content streaming",
+      "sweating": "GPU saturated or model partly on CPU (/api/ps)",
+      "sleeping": "no activity for 10 min",
+      "confused": "Ollama offline or request failed",
+      "stopped": "user pressed Stop"
+    },
+    "rules": "Inline SVG with CSS animation, small in toolbar or beside composer, never over text. Pause when window hidden; static under prefers-reduced-motion; setting to turn off. Idle CPU near zero."
+  },
+  "agent_mode": {
+    "status": "Future scope, not in the 20-day build. Requires an explicit decision before implementation.",
+    "ui": "Step list (files read, commands run with terminal output, exit code, duration); approval card for any change with Allow once / Edit command / Deny; right 'Activity on this computer' panel with All/Files/Commands/Network tabs and the chat's permissions (allowed folders, ask-every-time, delete = move to Trash, internet off)."
+  },
+  "accessibility": "WCAG AA in both themes, visible focus, labelled icon buttons, live region for status and finished replies only, full keyboard use, works at 600px wide and 200% zoom.",
+  "done_when": "Running window matches mockups 1-3 in light and dark, mascot reflects real app state, and axe reports 0 violations."
+}

@@ -1,0 +1,35 @@
+{
+  "name": "local-chat",
+  "productName": "Ouh Llama",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A private desktop chat for the Ollama models on this computer",
+  "main": "src/main/main.cjs",
+  "desktopName": "local-chat.desktop",
+  "scripts": {
+    "start": "electron-forge start",
+    "dev": "electron .",
+    "test": "node --test \"test/unit/*.test.cjs\"",
+    "test:e2e": "node test/e2e/csp.mjs && node test/e2e/shell.mjs && node test/e2e/recovery.mjs && node test/e2e/conversations.mjs && node test/e2e/chat.mjs && node test/e2e/states.mjs && node test/e2e/transcript.mjs && node test/e2e/images.mjs && node test/e2e/design.mjs && node test/e2e/a11y.mjs && node test/e2e/files.mjs && node test/e2e/frontend.mjs && node test/e2e/agent.mjs",
+    "package": "electron-forge package",
+    "make": "electron-forge make",
+    "test:live": "node test/live/shell-live.mjs && node test/live/gate1-live.mjs && node test/live/gate2-live.mjs && node test/live/images-live.mjs && node test/live/agent-live.mjs",
+    "test:e2e:packaged": "node scripts/e2e-packaged.mjs",
+    "icons": "electron scripts/make-icons.cjs"
+  },
+  "devDependencies": {
+    "@electron-forge/cli": "^8.0.1",
+    "@electron-forge/maker-zip": "^8.0.1",
+    "@electron-forge/plugin-fuses": "^8.0.1",
+    "@electron/fuses": "^2.1.3",
+    "axe-core": "4.14.1",
+    "dompurify": "3.5.0",
+    "electron": "^45.4.1",
+    "marked": "18.2.1"
+  },
+  "author": "iceorsantiago",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  }
+}
