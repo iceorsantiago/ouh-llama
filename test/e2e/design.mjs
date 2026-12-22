@@ -39,6 +39,8 @@ try {
   check('bundled Inter loads under the CSP (regular and italic, Spanish letters)', inter.regular && inter.italic && inter.loaded >= 2, JSON.stringify(inter));
   check('monospace font for tags and code', /monospace/.test(await q("getComputedStyle(document.getElementById('mode-tag')).fontFamily")));
   check('all icons are inline SVG (no icon fonts, no image files)', await q("[...document.querySelectorAll('svg')].length > 10 && !document.querySelector('img[src$=\".svg\"], use[href^=\"http\"], link[rel=icon]')"));
+  // The light accent is expected, so don't depend on the machine's colour scheme.
+  await page.media({ 'prefers-color-scheme': 'light' });
   check('one accent: Send uses --accent', (await q("getComputedStyle(document.getElementById('send')).backgroundColor")) === 'rgb(59, 111, 104)');
 
   // ---- System theme follows prefers-color-scheme; the override wins.
