@@ -10,6 +10,32 @@ A private desktop chat for the [Ollama](https://ollama.com) models on your own c
 
 **Status:** a personal project, used daily on Debian 13 (Wayland, niri) with an RTX 4050 laptop. Linux only; macOS and Windows are not built or tested.
 
+## Download and install
+
+Ouh Llama runs on Linux (x86-64) and needs [Ollama](https://ollama.com) running on the same computer with the models you want. Download the files from the [latest release](https://github.com/iceorsantiago/ouh-llama/releases/latest), then check them:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+**Debian or Ubuntu (.deb):**
+
+```sh
+sudo apt install ./local-chat_0.1.0_amd64.deb   # then open "Ouh Llama" from the app menu, or run local-chat
+sudo apt remove local-chat                       # uninstall; your chats in ~/.local/share/local-chat stay
+```
+
+**Any distribution (AppImage):**
+
+```sh
+chmod +x Ouh-Llama-0.1.0-x64.AppImage
+./Ouh-Llama-0.1.0-x64.AppImage
+```
+
+If the AppImage cannot mount itself (no FUSE), run it with `--appimage-extract-and-run`. Distributions that block unprivileged user namespaces, such as Ubuntu 24.04 and later, stop the Chromium sandbox an AppImage relies on; use the `.deb` there. The packages are not signed: the SHA256 check above is how you know a download is the released file.
+
+Agent mode creates its own Python environment for PDF, Word, PowerPoint and Excel files the first time it needs one, which needs `python3-venv`.
+
 ## Highlights
 
 - **Security-first Electron:** sandboxed renderer with context isolation, a strict CSP, validated IPC, Electron fuses set, and loopback-only HTTP that refuses redirects and proxies.
@@ -34,7 +60,7 @@ A private desktop chat for the [Ollama](https://ollama.com) models on your own c
 └──────────────────────────────────────────────────────┘
 ```
 
-## Install
+## Install from source
 
 Requirements: Node 24 (only to build; `fnm` is fine), and Ollama running as a service with the models you want.
 
