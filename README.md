@@ -6,9 +6,39 @@
 
 A private desktop chat for the [Ollama](https://ollama.com) models on your own computer. Nothing leaves the machine: the app talks only to Ollama on `127.0.0.1:11434`, and chats are stored as files in your home folder. An optional **Agent mode** lets a local model work with your files and run commands, with an approval card before every command.
 
+![Agent mode demo: the user turns on Agent, picks the shop-report folder and asks how many orders are in sales.csv; an approval card shows the command "wc -l sales.csv", the user clicks Allow once, and the local model answers that there are 48 orders.](docs/demo-agent.gif)
+
+*Agent mode with the real `qwen3.5:4b` model on Ollama and made-up sample data.*
+
 ![Ouh Llama, light theme](docs/screenshots/chat-light-1280.png)
 
 **Status:** a personal project, used daily on Debian 13 (Wayland, niri) with an RTX 4050 laptop. Linux only; macOS and Windows are not built or tested.
+
+## Download and install
+
+Ouh Llama runs on Linux (x86-64) and needs [Ollama](https://ollama.com) running on the same computer with the models you want. Download the files from the [latest release](https://github.com/iceorsantiago/ouh-llama/releases/latest), then check them:
+
+```sh
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+**Debian or Ubuntu (.deb):**
+
+```sh
+sudo apt install ./local-chat_0.1.0_amd64.deb   # then open "Ouh Llama" from the app menu, or run local-chat
+sudo apt remove local-chat                       # uninstall; your chats in ~/.local/share/local-chat stay
+```
+
+**Any distribution (AppImage):**
+
+```sh
+chmod +x Ouh-Llama-0.1.0-x64.AppImage
+./Ouh-Llama-0.1.0-x64.AppImage
+```
+
+If the AppImage cannot mount itself (no FUSE), run it with `--appimage-extract-and-run`. Distributions that block unprivileged user namespaces, such as Ubuntu 24.04 and later, stop the Chromium sandbox an AppImage relies on; use the `.deb` there. The packages are not signed: the SHA256 check above is how you know a download is the released file.
+
+Agent mode creates its own Python environment for PDF, Word, PowerPoint and Excel files the first time it needs one, which needs `python3-venv`.
 
 ## Highlights
 
@@ -34,7 +64,7 @@ A private desktop chat for the [Ollama](https://ollama.com) models on your own c
 └──────────────────────────────────────────────────────┘
 ```
 
-## Install
+## Install from source
 
 Requirements: Node 24 (only to build; `fnm` is fine), and Ollama running as a service with the models you want.
 

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Ouh Llama
+GenericName=AI Chat
+Comment=Chat with the Ollama models on this computer
+Exec=local-chat %U
+Icon=local-chat
+Terminal=false
+Categories=Utility;
+Keywords=ollama;llm;ai;chat;qwen;
+StartupWMClass=local-chat
+StartupNotify=true
+SingleMainWindow=true
