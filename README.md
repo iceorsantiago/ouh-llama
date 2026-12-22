@@ -6,6 +6,10 @@
 
 A private desktop chat for the [Ollama](https://ollama.com) models on your own computer. Nothing leaves the machine: the app talks only to Ollama on `127.0.0.1:11434`, and chats are stored as files in your home folder. An optional **Agent mode** lets a local model work with your files and run commands, with an approval card before every command.
 
+![Agent mode demo: the user turns on Agent, picks the shop-report folder and asks how many orders are in sales.csv; an approval card shows the command "wc -l sales.csv", the user clicks Allow once, and the local model answers that there are 48 orders.](docs/demo-agent.gif)
+
+*Agent mode with the real `qwen3.5:4b` model on Ollama and made-up sample data.*
+
 ![Ouh Llama, light theme](docs/screenshots/chat-light-1280.png)
 
 **Status:** a personal project, used daily on Debian 13 (Wayland, niri) with an RTX 4050 laptop. Linux only; macOS and Windows are not built or tested.
